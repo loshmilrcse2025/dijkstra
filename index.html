@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dijkstra Shortest Path Visualizer</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+
+background:linear-gradient(135deg,#667eea,#764ba2);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:25px;
+
+}
+
+.container{
+
+width:900px;
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,.3);
+
+}
+
+h1{
+
+text-align:center;
+color:#3f51b5;
+margin-bottom:25px;
+
+}
+
+.row{
+
+margin:15px 0;
+
+}
+
+label{
+
+font-weight:bold;
+
+}
+
+input{
+
+padding:10px;
+margin:8px;
+border-radius:8px;
+border:1px solid gray;
+width:90px;
+
+}
+
+button{
+
+padding:12px 25px;
+background:#3f51b5;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+transition:.3s;
+
+}
+
+button:hover{
+
+background:#5c6bc0;
+
+}
+
+table{
+
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+
+}
+
+th{
+
+background:#3f51b5;
+color:white;
+padding:10px;
+
+}
+
+td{
+
+padding:10px;
+border:1px solid #ddd;
+text-align:center;
+
+}
+
+.result{
+
+margin-top:25px;
+background:#eef3ff;
+padding:20px;
+border-left:6px solid #3f51b5;
+border-radius:10px;
+
+}
+
+.footer{
+
+text-align:center;
+margin-top:20px;
+color:gray;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚀 Dijkstra's Shortest Path Simulator</h1>
+
+<div class="row">
+
+<label>Number of Vertices</label>
+
+<input type="number" id="vertices" value="5">
+
+</div>
+
+<div class="row">
+
+<label>From</label>
+
+<input type="number" id="u">
+
+<label>To</label>
+
+<input type="number" id="v">
+
+<label>Weight</label>
+
+<input type="number" id="w">
+
+<button onclick="addEdge()">Add Edge</button>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>From</th>
+
+<th>To</th>
+
+<th>Weight</th>
+
+</tr>
+
+</thead>
+
+<tbody id="edgeTable">
+
+</tbody>
+
+</table>
+
+<div class="row">
+
+<label>Source Vertex</label>
+
+<input type="number" id="source" value="0">
+
+<button onclick="dijkstra()">Find Shortest Path</button>
+
+</div>
+
+<div class="result">
+
+<h2>Shortest Distance</h2>
+
+<p id="output"></p>
+
+</div>
+
+<div class="footer">
+
+HTML • CSS • JavaScript | Dijkstra Algorithm Visualizer
+
+</div>
+
+</div>
+
+<script>
+
+let edges=[];
+
+function addEdge(){
+
+let u=parseInt(document.getElementById("u").value);
+let v=parseInt(document.getElementById("v").value);
+let w=parseInt(document.getElementById("w").value);
+
+if(isNaN(u)||isNaN(v)||isNaN(w)){
+
+alert("Please enter all values");
+return;
+
+}
+
+edges.push({u,v,w});
+
+document.getElementById("edgeTable").innerHTML+=
+`<tr>
+<td>${u}</td>
+<td>${v}</td>
+<td>${w}</td>
+</tr>`;
+
+document.getElementById("u").value="";
+document.getElementById("v").value="";
+document.getElementById("w").value="";
+
+}
+
+function dijkstra(){
+
+let n=parseInt(document.getElementById("vertices").value);
+let source=parseInt(document.getElementById("source").value);
+
+let graph=[];
+
+for(let i=0;i<n;i++)
+graph[i]=[];
+
+for(let e of edges){
+
+graph[e.u].push({to:e.v,weight:e.w});
+graph[e.v].push({to:e.u,weight:e.w});
+
+}
+
+let dist=new Array(n).fill(Infinity);
+let visited=new Array(n).fill(false);
+
+dist[source]=0;
+
+for(let count=0;count<n-1;count++){
+
+let u=-1;
+let min=Infinity;
+
+for(let i=0;i<n;i++){
+
+if(!visited[i] && dist[i]<min){
+
+min=dist[i];
+u=i;
+
+}
+
+}
+
+if(u==-1)break;
+
+visited[u]=true;
+
+for(let edge of graph[u]){
+
+let v=edge.to;
+let weight=edge.weight;
+
+if(!visited[v] && dist[u]+weight<dist[v]){
+
+dist[v]=dist[u]+weight;
+
+}
+
+}
+
+}
+
+let ans="<table>";
+
+ans+="<tr><th>Vertex</th><th>Shortest Distance</th></tr>";
+
+for(let i=0;i<n;i++){
+
+ans+=`<tr>
+<td>${i}</td>
+<td>${dist[i]==Infinity?"∞":dist[i]}</td>
+</tr>`;
+
+}
+
+ans+="</table>";
+
+document.getElementById("output").innerHTML=ans;
+
+}
+
+</script>
+
+</body>
+</html>
